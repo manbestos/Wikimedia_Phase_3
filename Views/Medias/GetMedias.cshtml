@@ -1,0 +1,56 @@
+﻿@model IEnumerable<Models.Media>
+
+@{
+    if (Model.Count() != 0)
+    {
+        int connectedId = Models.User.ConnectedUser.Id;
+        foreach (var media in Model)
+        {
+            bool writeAccess = Models.User.ConnectedUser.IsAdmin || media.OwnerId == connectedId;
+
+            <div class="mediaLayout">
+                <a href="/Medias/Details/@media.Id" title="Voir les détails de @media.Title" style="text-decoration:none; width:100% !important">
+                    <div class="mediaThumbnail"
+                         style="background-image:url('https://img.youtube.com/vi/@media.YoutubeId/mqdefault.jpg'); padding:6px; display:flex; flex-flow:row-reverse ">
+                        <div class="UserSmallAvatar transparentBackground"
+                             style="background-image: url('@media.Owner.Avatar'); border:0.1px solid white;"
+                             title="Ajouté par @media.Owner.Name"></div>
+                        @if (writeAccess && media.Shared)
+                        {
+                            <div class="UserSmallAvatar transparentBackground" style="background-image: url('/Content/UI-Images/shared.png'); margin-right:6px;" title="partagée"></div>
+                        }
+                    </div>
+                </a>
+
+                <div class="mediaTitle ellipsis" style="margin-left: 4px; margin-right: 4px; font-size: 0.8em; font-weight: bold">
+                    @media.Title
+                </div>
+                <div style="display: grid; grid-template-columns: auto auto; align-items: last baseline ">
+
+                    <div style="margin-left: 4px; color: gray; font-size: 0.65em">@media.Category  @Helper.When(media.PublishDate) </div>
+
+                    <div style="display: flex; align-items: center; gap: 4px; justify-content: flex-end; padding-right: 6px;">
+                        @{
+                            bool userLiked = media.Likes.Contains(Models.User.ConnectedUser.Id);
+                            string likersNames = media.Likes.Count == 0 ? "Aucun j'aime" : "Usagers qui ont aimé : \n" +
+                                string.Join(", ", media.Likes.Select(uid =>
+                                {
+                                    var u = DAL.DB.Users.Get(uid);
+                                    return u != null ? u.Name : "?";
+                                }));
+                        }
+                        <span title="@likersNames" style="color: #1a73e8; font-size: 0.75em; cursor: default;">@media.Likes.Count</span>
+                        <a class="toggleLikeCmd"
+                           mediaId="@media.Id"
+                           href="#"
+                           title="@(userLiked ? "Retirer mon j'aime" : "Ajouter un j'aime")"
+                           style="color: #1a73e8; font-size: 1.1em; text-decoration: none; line-height: 1;">
+                            <i class="@(userLiked ? "fas fa-thumbs-up" : "far fa-thumbs-up")"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        }
+    }
+}

@@ -1,0 +1,13 @@
+﻿@{
+    var owners = DAL.DB.Medias.MediasOwners();
+    int selectedOwner = Session["SelectedOwner"] != null ? (int)Session["SelectedOwner"] : 0;
+}
+
+<select id="ownerSelect" class="form-control">
+    <option value="0">Tous les usagers</option>
+    @foreach (var owner in owners)
+    {
+        string selected = selectedOwner == owner.Id ? "selected" : "";
+        <option value="@owner.Id" @selected>@owner.Name</option>
+    }
+</select>
